@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102d46">
+    <title>Unlock your presents</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="snow" aria-hidden="true"></div>
+    <div class="snowdrift snowdrift-back" aria-hidden="true"></div>
+    <div class="snowdrift snowdrift-front" aria-hidden="true"></div>
+
+    <main>
+      <div class="welcome puzzle" id="entry-screen">
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading">Find two parts of a secret password!</h1>
+        <p class="puzzle-intro">James finds one part.<br>Benji finds the other.</p>
+        <p class="puzzle-intro" id="entry-prompt">Enter the game</p>
+        <div class="birthday-names" role="group" aria-labelledby="entry-prompt">
+          <button type="button" class="birthday-name" id="choose-james">James</button>
+          <button type="button" class="birthday-name" id="choose-benji">Benji</button>
+        </div>
+        <button type="button" id="enter-password-button">Enter the password</button>
+      </div>
+      <div class="welcome puzzle" id="password-entry-screen" hidden>
+        <h1 class="rules-heading" id="password-entry-heading" tabindex="-1">Put your password parts together!</h1>
+        <p class="puzzle-intro" id="password-owner-prompt">Whose password part are you entering?</p>
+        <div class="birthday-names" role="group" aria-labelledby="password-owner-prompt">
+          <button type="button" class="birthday-name" data-password-owner="James" aria-pressed="false">James</button>
+          <button type="button" class="birthday-name" data-password-owner="Benji" aria-pressed="false">Benji</button>
+        </div>
+        <form id="password-entry-form" novalidate hidden>
+          <label class="puzzle-intro present-question" id="password-part-label" for="password-part-input">Your password part</label>
+          <input class="text-answer" id="password-part-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="password-entry-message">
+          <button type="submit">Confirm</button>
+        </form>
+        <p class="message" id="password-entry-message" role="status" aria-atomic="true"></p>
+        <p class="message" id="password-parts-progress">Both parts are still needed.</p>
+        <button type="button" id="password-entry-home">Back to home</button>
+      </div>
+      <div class="welcome" id="password-unlocked-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="password-unlocked-heading" tabindex="-1">You found the password!</h1>
+        <p class="complete-password" aria-label="P L E A S E">P L E A S E</p>
+        <p class="puzzle-intro">You both need to tell Aunty Babsy the password to unlock your presents!</p>
+      </div>
+      <div class="welcome" id="welcome-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 id="welcome-heading" tabindex="-1">Are you ready<br>to puzzle</h1>
+        <button type="button" id="start-button">Yes <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome" id="benji-welcome-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 id="benji-welcome-heading" tabindex="-1">Are you ready<br>to puzzle</h1>
+        <button type="button" id="benji-start-button">Yes <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="benji-pairs-screen" hidden>
+        <h1 id="benji-pairs-heading" tabindex="-1">Puzzle 1</h1>
+        <p class="puzzle-intro" id="benji-pairs-instructions">Find the matching pairs! Turn over two cards, then press Confirm.</p>
+        <div class="odd-grid pairs-grid" id="benji-pairs-grid" role="group" aria-label="Matching cards" aria-describedby="benji-pairs-instructions"></div>
+        <p class="password-hint" id="benji-pairs-progress">0 of 4 pairs found</p>
+        <button type="button" id="benji-pairs-confirm">Confirm</button>
+        <p class="message" id="benji-pairs-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-pairs-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-pairs-heading" tabindex="-1">Hold on to your butts now we're puzzling</h1>
+        <button type="button" id="benji-puzzle-two-button">Puzzle 2 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="benji-spelling-screen" hidden>
+        <h1 id="benji-spelling-heading" tabindex="-1">Puzzle 2</h1>
+        <form id="benji-spelling-form" novalidate>
+          <label class="puzzle-intro present-question" for="benji-spelling-answer">Can you spell Christmas</label>
+          <input class="text-answer" id="benji-spelling-answer" name="christmas-spelling" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="benji-spelling-message">
+          <button type="submit">Confirm</button>
+          <p class="message" id="benji-spelling-message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="benji-after-spelling-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-spelling-heading" tabindex="-1">Ok that was really tricky, lets try something nicer</h1>
+        <button type="button" id="benji-puzzle-three-button">Puzzle 3 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="dress-screen" hidden>
+        <h1 id="dress-heading" tabindex="-1">Dress up Santa</h1>
+        <p class="puzzle-intro">Oops santa lost his clothes, help him protect his modesty</p>
+        <p class="password-hint" id="dress-instructions">Drag his clothes into place. Or tap some clothes, then tap where they go on Santa!</p>
+        <div class="dress-layout">
+          <div class="dress-santa" id="dress-santa">
+            <svg id="dress-picture" viewBox="0 0 180 330" role="img" aria-label="Santa in heart boxers, waiting for his clothes">
+              <ellipse cx="90" cy="320" rx="57" ry="7" fill="#061d3350"/>
+              <g id="dress-character">
+                <path d="M56 228H81V304H54Z M99 228H124L126 304H99Z" fill="#f3d9b4"/>
+                <ellipse cx="64" cy="305" rx="20" ry="10" fill="#f3d9b4"/>
+                <ellipse cx="116" cy="305" rx="20" ry="10" fill="#f3d9b4"/>
+                <path d="M53 125Q90 106 127 125L143 207Q133 220 124 209L114 155H66L56 209Q46 220 37 207Z" fill="#f3d9b4"/>
+                <ellipse cx="90" cy="181" rx="39" ry="61" fill="#f3d9b4"/>
+                <path d="M52 214Q90 224 128 214L125 252H95L90 240L85 252H55Z" fill="#fff3ef" stroke="#d6b3ae" stroke-width="2"/>
+                <path d="M52 216Q90 224 128 216" fill="none" stroke="#ee9fa5" stroke-width="8"/>
+                <g fill="#e36778">
+                  <path d="M64 232C54 222 72 220 68 229C78 221 82 235 64 241Z"/>
+                  <path d="M103 234C93 224 111 222 107 231C117 223 121 237 103 243Z"/>
+                </g>
+                <path d="M77 100H103V130H77Z" fill="#f3d9b4"/>
+                <circle cx="90" cy="78" r="32" fill="#f3d9b4"/>
+                <path d="M59 73Q55 39 90 42Q125 39 121 73" fill="none" stroke="#fff9ec" stroke-width="9"/>
+                <g class="dress-worried-face" fill="none" stroke="#203d51" stroke-width="3" stroke-linecap="round">
+                  <path d="M73 72L80 69 M101 69L108 72 M80 98Q90 89 100 98"/>
+                </g>
+                <g class="dress-worried-face" fill="#203d51"><circle cx="77" cy="79" r="3"/><circle cx="103" cy="79" r="3"/></g>
+                <ellipse cx="90" cy="88" rx="6" ry="5" fill="#e6ac95"/>
+                <g id="dress-clothing"></g>
+                <g class="dress-happy-face" fill="none" stroke="#203d51" stroke-width="3" stroke-linecap="round">
+                  <path d="M70 78Q77 84 84 78 M96 78Q103 84 110 78"/>
+                </g>
+              </g>
+            </svg>
+            <div class="dress-targets" id="dress-targets" role="group" aria-label="Places for Santa's clothes" aria-describedby="dress-instructions"></div>
+          </div>
+          <div class="dress-wardrobe" id="dress-wardrobe" role="group" aria-label="Santa's clothes"></div>
+        </div>
+        <p class="password-hint" id="dress-progress">0 of 5 clothes in place</p>
+        <button type="button" id="dress-confirm">Confirm</button>
+        <p class="message" id="dress-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-dress-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-dress-heading" tabindex="-1">Phew! that's better, I thought we were going to have to call someone, how about another nice game?</h1>
+        <button type="button" id="benji-puzzle-four-button">Puzzle 4 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="feed-screen" hidden>
+        <h1 id="feed-heading" tabindex="-1">Feed the reindeer</h1>
+        <p class="puzzle-intro">Santa's nine reindeer are hungry! Tap Carrots to feed them. Bigger reindeer need more carrots!</p>
+        <h2 class="round-heading" id="feed-name" tabindex="-1"></h2>
+        <div class="reindeer-pen" id="reindeer-pen"></div>
+        <p class="password-hint" id="feed-appetite"></p>
+        <progress id="feed-meter" max="1" value="0" aria-label="Carrots eaten"></progress>
+        <p class="password-hint" id="feed-progress">0 of 9 reindeer fed</p>
+        <button type="button" id="feed-carrot"><span class="carrot-icon" aria-hidden="true">&#129365;</span> Carrots</button>
+        <button type="button" id="feed-next" hidden>Next reindeer <span aria-hidden="true">&rarr;</span></button>
+        <p class="message" id="feed-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-feed-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-feed-heading" tabindex="-1">You fed them how many carrots? They're on a strict diet, especially Cupid, oh I might as well just book a vet appointment now, lets continue</h1>
+        <button type="button" id="benji-puzzle-five-button">Puzzle 5 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="catch-screen" hidden>
+        <h1 id="catch-heading" tabindex="-1">Santa's presents!</h1>
+        <p class="puzzle-intro" id="catch-instructions">Oops! Santa is dropping his presents! Tap 8 presents to send them back to him. Don't worry if you miss one!</p>
+        <p class="round-heading" id="catch-progress">0 of 8 presents returned</p>
+        <div class="catch-scene" id="catch-scene" role="group" aria-label="Falling presents" aria-describedby="catch-instructions">
+          <svg class="catch-sleigh" id="catch-sleigh" viewBox="0 0 400 160" aria-hidden="true"><use href="#flying-sleigh"/></svg>
+          <div class="catch-presents" id="catch-presents"></div>
+          <div class="catch-start-panel" id="catch-start-panel">
+            <button type="button" id="catch-start">Let's play!</button>
+          </div>
+        </div>
+        <p class="message" id="catch-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-catch-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-catch-heading" tabindex="-1">Well I'm sure he doesn't mind if a couple of them are scuffed, just brush them off a bit, lets try something hard</h1>
+        <button type="button" id="benji-puzzle-six-button">Puzzle 6 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="number-order-screen" hidden>
+        <h1 id="number-order-heading" tabindex="-1">Numbers in order</h1>
+        <p class="puzzle-intro" id="number-order-instructions">Put the numbers in order from 1 to 10. Fill the top row first, from left to right, then the bottom row.</p>
+        <p class="password-hint">Drag a tile into a space, or tap a number then tap its space. Press Confirm when you're ready!</p>
+        <div class="number-order-grid" id="number-order-slots" role="group" aria-label="Numbers in order, top row then bottom row" aria-describedby="number-order-instructions"></div>
+        <h2 class="round-heading">Number tiles</h2>
+        <div class="number-order-grid" id="number-order-tray" role="group" aria-label="Number tiles"></div>
+        <button type="button" id="number-order-confirm">Confirm</button>
+        <p class="message" id="number-order-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-numbers-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-numbers-heading" tabindex="-1">Oh good numbers, hope you didn't get Uncle Daniel to help you, I questioned some of them myself. . .</h1>
+        <button type="button" id="benji-puzzle-seven-button">Puzzle 7 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="packing-screen" hidden>
+        <h1 id="packing-heading" tabindex="-1">Pack Santa's presents</h1>
+        <p class="puzzle-intro">Red toys on the red side. Blue toys on the blue side!</p>
+        <p class="password-hint">Drag a toy to its side, or tap a toy then tap its side.</p>
+        <div class="packing-sides" role="group" aria-label="Sides for Santa's presents">
+          <button type="button" class="packing-side packing-red" data-color="Red" aria-label="Red side">
+            Red
+            <span class="packing-packed" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="packing-side packing-blue" data-color="Blue" aria-label="Blue side">
+            Blue
+            <span class="packing-packed" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="packing-tray" id="packing-tray" role="group" aria-label="Toys to pack"></div>
+        <p class="password-hint" id="packing-progress">0 of 6 toys packed</p>
+        <button type="button" id="packing-confirm">Confirm</button>
+        <p class="message" id="packing-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-packing-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-packing-heading" tabindex="-1">Ok that one was actually an colour blindness test and you passed with flying colours. . . Get it. . . colours. . . like the, lets move on</h1>
+        <button type="button" id="benji-puzzle-eight-button">Puzzle 8 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="cookies-screen" hidden>
+        <h1 id="cookies-heading" tabindex="-1">Solve Santa's dispute</h1>
+        <p class="puzzle-intro">These two reindeer both want cookies! Share them so each plate has the same number.</p>
+        <p class="password-hint">Drag a cookie to the other plate, or tap a cookie to move it. Then press Confirm!</p>
+        <div class="cookie-reindeer-plates">
+          <section aria-labelledby="cookie-dasher-name">
+            <h2 class="round-heading" id="cookie-dasher-name">Dasher</h2>
+            <div class="cookie-reindeer" id="cookie-dasher"></div>
+            <p class="password-hint" id="cookie-count-left">2 cookies</p>
+            <div class="cookie-plate" data-plate="0" role="group" aria-label="Dasher's plate" aria-describedby="cookie-count-left"></div>
+          </section>
+          <section aria-labelledby="cookie-dancer-name">
+            <h2 class="round-heading" id="cookie-dancer-name">Dancer</h2>
+            <div class="cookie-reindeer" id="cookie-dancer"></div>
+            <p class="password-hint" id="cookie-count-right">8 cookies</p>
+            <div class="cookie-plate" data-plate="1" role="group" aria-label="Dancer's plate" aria-describedby="cookie-count-right"></div>
+          </section>
+        </div>
+        <button type="button" id="cookies-confirm">Confirm</button>
+        <p class="message" id="cookies-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-cookies-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-cookies-heading" tabindex="-1">I'll be real, I'm surprised they let you get that close, thought for sure you were going to lose a hand, now that that's done with though, lets move on</h1>
+        <button type="button" id="benji-puzzle-nine-button">Puzzle 9 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="missing-screen" hidden>
+        <h1 id="missing-heading" tabindex="-1">What's missing?</h1>
+        <p class="puzzle-intro">Finish the snowman, present and Christmas tree!</p>
+        <p class="password-hint">Drag each missing piece to its picture, or tap a piece then tap its picture.</p>
+        <div class="missing-grid" id="missing-pictures" role="group" aria-label="Pictures to finish"></div>
+        <h2 class="round-heading">Missing pieces</h2>
+        <div class="missing-grid" id="missing-pieces" role="group" aria-label="Missing pieces"></div>
+        <p class="password-hint" id="missing-progress">0 of 3 pictures finished</p>
+        <button type="button" id="missing-confirm">Confirm</button>
+        <p class="message" id="missing-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="benji-after-missing-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="benji-after-missing-heading" tabindex="-1">Oh that's how they go, I thought for sure the carrot went in the present, I think you might have, let me check, yeah I think you've saved Christmas!</h1>
+        <button type="button" id="benji-final-puzzle-button">One last question <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome" id="rules-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="rules-heading" tabindex="-1">
+          <span>Each stage requires a password</span>
+          <span>Solve the puzzle and type it in</span>
+          <span>Get a pen and paper ready</span>
+        </h1>
+        <button type="button" id="ok-button">Puzzle 1 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="puzzle-screen" hidden>
+        <h1 id="puzzle-heading" tabindex="-1">Puzzle 1</h1>
+        <p class="puzzle-intro">Write your answers on your paper. Then read the <strong>first letter</strong> of each answer, from 1 to 5, to find the password!</p>
+        <ol class="clues">
+          <li>
+            <p>What do you build from snow, with a carrot for a nose?</p>
+            <span class="answer-blanks" aria-label="7 letters">_ _ _ _ _ _ _</span>
+          </li>
+          <li>
+            <p>What has wings and a halo, and can sit on top of a Christmas tree?</p>
+            <span class="answer-blanks" aria-label="5 letters">_ _ _ _ _</span>
+          </li>
+          <li>
+            <p>What part of Rudolph's face is red and shiny?</p>
+            <span class="answer-blanks" aria-label="4 letters">_ _ _ _</span>
+          </li>
+          <li>
+            <p>What do we decorate with lights and baubles, and put presents under?</p>
+            <span class="answer-blanks" aria-label="4 letters">_ _ _ _</span>
+          </li>
+          <li>
+            <p>What grow on a reindeer's head and look like branches?</p>
+            <span class="answer-blanks" aria-label="7 letters">_ _ _ _ _ _ _</span>
+          </li>
+        </ol>
+        <form id="password-form" novalidate>
+          <label for="password">What is the secret password?</label>
+          <p class="password-hint" id="password-hint">Use the first letter of each answer in order.</p>
+          <input id="password" name="password" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="password-hint message">
+          <button type="submit">Check password</button>
+          <p class="message" id="message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="before-maths-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="before-maths-heading" tabindex="-1">Ah I see you've puzzled before, lets see if this can stump you</h1>
+        <button type="button" id="puzzle-two-button">Puzzle 2 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="maths-screen" hidden>
+        <h1 id="maths-heading" tabindex="-1">Puzzle 2</h1>
+        <p class="puzzle-intro">Each Christmas picture stands for a number. The same picture always means the same number. Use the sums to work them out!</p>
+        <div class="equations">
+          <p class="equation" aria-label="Tree plus tree equals 6"><span aria-hidden="true">&#127876; + &#127876; = 6</span></p>
+          <p class="equation" aria-label="Tree plus reindeer equals 8"><span aria-hidden="true">&#127876; + &#129420; = 8</span></p>
+          <p class="equation" aria-label="Reindeer plus present equals 9"><span aria-hidden="true">&#129420; + &#127873; = 9</span></p>
+        </div>
+        <form id="maths-form" novalidate>
+          <fieldset class="number-answers" aria-describedby="maths-hint maths-message">
+            <legend>How many are there?</legend>
+            <p class="password-hint" id="maths-hint">What number does each picture stand for? These three numbers are your password.</p>
+            <div class="number-row">
+              <label for="tree-answer"><span aria-hidden="true">&#127876;</span> Tree</label>
+              <input class="number-answer" id="tree-answer" name="tree" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" aria-describedby="maths-message">
+            </div>
+            <div class="number-row">
+              <label for="reindeer-answer"><span aria-hidden="true">&#129420;</span> Reindeer</label>
+              <input class="number-answer" id="reindeer-answer" name="reindeer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" aria-describedby="maths-message">
+            </div>
+            <div class="number-row">
+              <label for="present-answer"><span aria-hidden="true">&#127873;</span> Present</label>
+              <input class="number-answer" id="present-answer" name="present" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" aria-describedby="maths-message">
+            </div>
+          </fieldset>
+          <button type="submit">Check password</button>
+          <p class="message" id="maths-message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="before-puzzle-three-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="before-puzzle-three-heading" tabindex="-1">Hmm you can do maths as well, okay well lets try this then!</h1>
+        <button type="button" id="puzzle-three-button">Puzzle 3 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="odd-screen" hidden>
+        <h1 id="odd-heading" tabindex="-1">Puzzle 3</h1>
+        <p class="puzzle-intro">Find the odd one out! Tap a card to peek at its picture. Only one card can be face-up at a time. Leave the different picture face-up, then press Confirm.</p>
+        <h2 class="round-heading" id="odd-round-heading" tabindex="-1"></h2>
+        <div class="odd-grid" id="odd-grid" role="group" aria-labelledby="odd-round-heading"></div>
+        <button type="button" id="odd-confirm">Confirm</button>
+        <p class="message" id="odd-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="after-odd-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-odd-heading" tabindex="-1">Okay okay, you've got sharp eyes, what about this!</h1>
+        <button type="button" id="puzzle-four-button">Puzzle 4 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="jigsaw-screen" hidden>
+        <h1 id="jigsaw-heading" tabindex="-1">Puzzle 4</h1>
+        <p class="puzzle-intro" id="jigsaw-instructions">Put the pieces together to make a rectangle. Drag a piece into a space, or tap a piece then tap a space. Then read the secret number!</p>
+        <div class="jigsaw-board" id="jigsaw-board" role="group" aria-label="Puzzle spaces" aria-describedby="jigsaw-instructions"></div>
+        <p class="password-hint" id="jigsaw-progress">0 of 6 pieces in place</p>
+        <div class="jigsaw-tray" id="jigsaw-tray" role="group" aria-label="Puzzle pieces"></div>
+        <p class="message" id="jigsaw-message" role="status" aria-atomic="true"></p>
+        <form id="jigsaw-form" hidden novalidate>
+          <label class="jigsaw-label" for="jigsaw-password">What is the secret number?</label>
+          <input class="number-answer jigsaw-password" id="jigsaw-password" name="jigsaw-password" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" aria-describedby="jigsaw-password-message">
+          <button type="submit">Check password</button>
+          <p class="message" id="jigsaw-password-message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="after-jigsaw-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-jigsaw-heading" tabindex="-1">really, you solved that. . . right, well what about reflexes!</h1>
+        <button type="button" id="puzzle-five-button">Puzzle 5 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="runner-screen" hidden>
+        <h1 id="runner-heading" tabindex="-1">Santa Run</h1>
+        <p class="puzzle-intro">Keep Santa running for 30 seconds! Tap Santa or Jump to jump over logs and water.</p>
+        <p class="runner-timer" id="runner-timer" role="timer" aria-label="Seconds remaining">30 seconds to go</p>
+        <div class="runner-scene" id="runner-scene">
+          <svg class="runner-world" viewBox="0 0 300 400" aria-hidden="true">
+            <path fill="#94cddd" d="M0 0H300V400H0Z"/>
+            <circle cx="244" cy="38" r="20" fill="#fff3d4"/>
+            <path fill="#e4f0f3" d="M0 94L52 22L112 84L170 32L231 90L277 48L300 94V400H0Z"/>
+            <path fill="#316e65" d="M0 136L25 48L52 136H35L62 189H0Z M237 153L269 55L300 153H284L300 203H226Z"/>
+            <path fill="#9ab7bf" d="M137 76H163L292 400H8Z"/>
+            <path fill="#d9e8e8" d="M142 76H158L267 400H33Z"/>
+            <g id="runner-tracks" stroke="#a9c7cd" stroke-width="3" stroke-linecap="round"></g>
+            <g id="runner-obstacles"></g>
+            <ellipse class="santa-shadow" cx="150" cy="345" rx="26" ry="7" fill="#29455650"/>
+          </svg>
+          <button type="button" class="santa-button" id="santa-jump" aria-label="Santa: jump" disabled>
+            <svg viewBox="0 0 90 120" aria-hidden="true" focusable="false">
+              <g class="santa-legs">
+                <path d="M28 82H43V111H25Z M49 82H64L67 111H49Z" fill="#be353b"/>
+                <path d="M23 104H43V117H17Q12 111 23 104 M49 104H67Q78 111 73 117H49Z" fill="#203d51"/>
+              </g>
+              <path d="M22 40Q30 36 36 42L30 57L21 83L9 78Z" fill="#d74549"/>
+              <path d="M22 73L10 69L7 81Q13 91 22 83" fill="#fff3d4"/>
+              <g class="santa-running-arm">
+                <path d="M54 42Q60 36 68 40L80 78L68 83L60 57Z" fill="#d74549"/>
+                <path d="M68 73L80 69L83 81Q77 91 68 83" fill="#fff3d4"/>
+              </g>
+              <g class="runner-petting-arm">
+                <path d="M63 44Q77 43 90 51" fill="none" stroke="#d74549" stroke-width="16" stroke-linecap="round"/>
+                <path d="M86 49L96 54" stroke="#fff3d4" stroke-width="17"/>
+                <ellipse cx="103" cy="57" rx="10" ry="7" fill="#f3d9b4" transform="rotate(18 103 57)"/>
+              </g>
+              <path d="M27 41H63L70 91Q45 103 20 91Z" fill="#d74549"/>
+              <path d="M23 77H67L69 85H21Z" fill="#203d51"/>
+              <path d="M22 88Q45 98 68 88L70 98Q45 108 20 98Z" fill="#fff3d4"/>
+              <circle cx="45" cy="32" r="17" fill="#f3d9b4"/>
+              <path d="M28 31Q22 6 46 3Q67 4 69 22L54 17L61 32Z" fill="#d74549"/>
+              <path d="M27 26Q44 19 63 26V37Q45 31 27 37Z" fill="#fff3d4"/>
+              <circle cx="69" cy="23" r="8" fill="#fff3d4"/>
+            </svg>
+          </button>
+          <svg class="runner-reindeer" id="runner-reindeer" viewBox="0 0 130 150" role="img" aria-label="Santa's reindeer" hidden>
+            <g fill="none" stroke="#815334" stroke-width="7" stroke-linecap="round">
+              <path d="M37 42L23 10 M29 24L13 21 M27 19L33 8 M65 42L77 10 M72 24L90 20 M74 18L68 6"/>
+            </g>
+            <path d="M57 94H69V143H57Z M100 94H112V143H100Z" fill="#815334"/>
+            <ellipse cx="83" cy="91" rx="39" ry="25" fill="#ba8353"/>
+            <path d="M33 59Q28 93 51 108L70 93L65 56Z" fill="#ba8353"/>
+            <ellipse cx="26" cy="47" rx="16" ry="8" fill="#ba8353" transform="rotate(25 26 47)"/>
+            <ellipse cx="72" cy="47" rx="16" ry="8" fill="#ba8353" transform="rotate(-25 72 47)"/>
+            <ellipse cx="49" cy="54" rx="23" ry="25" fill="#ce9a68"/>
+            <ellipse cx="48" cy="69" rx="17" ry="10" fill="#f3d9b4"/>
+            <path d="M35 52Q40 57 45 52 M54 52Q59 57 64 52" fill="none" stroke="#203d51" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="47" cy="65" rx="7" ry="5" fill="#d74549"/>
+            <path d="M32 83L65 85" stroke="#d74549" stroke-width="8"/>
+            <circle cx="50" cy="88" r="6" fill="#ffda84"/>
+            <path d="M54 140H70 M98 140H114" stroke="#203d51" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="runner-overlay" id="runner-overlay">
+            <p id="runner-overlay-text">Ready, Santa?</p>
+            <button type="button" id="runner-start">Start run</button>
+          </div>
+        </div>
+        <button type="button" class="runner-jump" id="runner-jump" disabled>Jump</button>
+        <p class="message" id="runner-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="after-runner-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-runner-heading" tabindex="-1">
+          <span>You really managed to do that, how can I possibly stump you</span>
+          <span>oh wait. . . oh yes, try this out</span>
+        </h1>
+        <button type="button" id="puzzle-six-button">Puzzle 6 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="birthday-screen" hidden>
+        <h1 id="birthday-heading" tabindex="-1">Puzzle 6</h1>
+        <p class="puzzle-intro" id="birthday-instructions">Two of these people have the same birthday. Who are they? Tap two names, then press Confirm.</p>
+        <div class="birthday-names" id="birthday-names" role="group" aria-label="Choose two people" aria-describedby="birthday-instructions">
+          <button type="button" class="birthday-name" data-person="mum" aria-pressed="false">Mum</button>
+          <button type="button" class="birthday-name" data-person="dad" aria-pressed="false">Dad</button>
+          <button type="button" class="birthday-name" data-person="grandma" aria-pressed="false">Grandma</button>
+          <button type="button" class="birthday-name" data-person="grandad" aria-pressed="false">Grandad</button>
+          <button type="button" class="birthday-name" data-person="uncle-david" aria-pressed="false">Uncle David</button>
+          <button type="button" class="birthday-name" data-person="uncle-daniel" aria-pressed="false">Uncle Daniel</button>
+          <button type="button" class="birthday-name" data-person="aunty-babsy" aria-pressed="false">Aunty Babsy</button>
+          <button type="button" class="birthday-name" data-person="aunty-monika" aria-pressed="false">Aunty Monika</button>
+        </div>
+        <p class="password-hint" id="birthday-count">0 of 2 names selected</p>
+        <button type="button" id="birthday-confirm">Confirm</button>
+        <p class="message" id="birthday-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="after-birthday-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-birthday-heading" tabindex="-1">
+          <span>You managed to figure that out, did you know that or did you ask?</span>
+          <span>You're a tricky one, well try see if you can you figure this out!</span>
+        </h1>
+        <button type="button" id="puzzle-seven-button">Puzzle 7 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="height-screen" hidden>
+        <h1 id="height-heading" tabindex="-1">Puzzle 7</h1>
+        <p class="puzzle-intro" id="height-question">Who is taller?</p>
+        <div class="birthday-names" id="height-names" role="group" aria-labelledby="height-question">
+          <button type="button" class="birthday-name" data-height-person="james" aria-pressed="false">James</button>
+          <button type="button" class="birthday-name" data-height-person="benji" aria-pressed="false">Benji</button>
+        </div>
+        <p class="password-hint">Tap a name, then press Confirm.</p>
+        <button type="button" id="height-confirm">Confirm</button>
+        <p class="message" id="height-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="welcome" id="after-height-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-height-heading" tabindex="-1">
+          <span>Okay, that ones on me, I didn't think that through</span>
+          <span>Lets call that a freebie and keep going</span>
+          <span>Oh wait, hah, try this on for size!</span>
+        </h1>
+        <button type="button" id="puzzle-eight-button">Puzzle 8 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="measurement-screen" hidden>
+        <h1 id="measurement-heading" tabindex="-1">Puzzle 8</h1>
+        <p class="puzzle-intro" id="measurement-hint">What is the difference in height between James and Benji without shoes?</p>
+        <form id="measurement-form" novalidate>
+          <label class="jigsaw-label" for="measurement-answer">What is the difference?</label>
+          <div class="measurement-entry">
+            <input class="number-answer" id="measurement-answer" name="height-difference" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="go" aria-describedby="measurement-hint measurement-unit measurement-message">
+            <span id="measurement-unit">cm</span>
+          </div>
+          <button type="submit">Confirm</button>
+          <p class="message" id="measurement-message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="after-measurement-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-measurement-heading" tabindex="-1">Okay I'm running out of challenges, I can only think of two more to test you</h1>
+        <button type="button" id="puzzle-nine-button">Puzzle 9 <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="present-screen" hidden>
+        <h1 id="present-heading" tabindex="-1">Puzzle 9</h1>
+        <form id="present-form" novalidate>
+          <label class="puzzle-intro present-question" for="present-answer-text">What was your favourite present you got for christmas</label>
+          <textarea class="text-answer" id="present-answer-text" name="favourite-present" rows="3" aria-describedby="present-hint present-message"></textarea>
+          <p class="password-hint" id="present-hint">Tell me in at least 3 letters.</p>
+          <button type="submit">Confirm</button>
+          <p class="message" id="present-message" role="status" aria-atomic="true"></p>
+        </form>
+      </div>
+      <div class="welcome" id="after-present-screen" hidden>
+        <div class="sparkle" aria-hidden="true">&#10022;</div>
+        <h1 class="rules-heading" id="after-present-heading" tabindex="-1">I liked that one too, final question coming up</h1>
+        <button type="button" id="final-puzzle-button">Final puzzle <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      <div class="welcome puzzle" id="final-question-screen" hidden>
+        <h1 id="final-question-heading" tabindex="-1">Final puzzle</h1>
+        <p class="puzzle-intro" id="final-question">Have you been a good boy</p>
+        <div class="birthday-names" id="final-answers" role="group" aria-labelledby="final-question">
+          <button type="button" class="birthday-name" aria-pressed="false">Yes</button>
+          <button type="button" class="birthday-name" aria-pressed="false">Yes</button>
+        </div>
+        <p class="password-hint">Choose your answer, then press Confirm.</p>
+        <button type="button" id="final-confirm">Confirm</button>
+        <p class="message" id="final-message" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="celebration" id="congratulations-screen" hidden>
+        <svg class="celebration-symbols" aria-hidden="true">
+          <defs>
+            <symbol id="flying-sleigh" viewBox="0 0 400 160">
+              <path d="M167 111Q216 76 274 82" fill="none" stroke="#ffda84" stroke-width="3"/>
+              <g fill="#b98050" stroke="#815334" stroke-width="3" stroke-linejoin="round">
+                <ellipse cx="311" cy="82" rx="39" ry="19"/>
+                <path d="M333 80L342 43L359 43L354 84Z"/>
+                <ellipse cx="351" cy="42" rx="18" ry="12"/>
+                <path d="M288 91L270 121H280L306 96 M323 96L347 117H358L337 87"/>
+                <path d="M344 33L335 9M340 22L327 19M351 31L356 7M354 19L367 13" fill="none" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <circle cx="368" cy="43" r="5" fill="#ee6868"/>
+              <circle cx="357" cy="38" r="2" fill="#203d51"/>
+              <path d="M334 61L354 69" stroke="#d74549" stroke-width="7"/>
+              <circle cx="345" cy="67" r="4" fill="#ffda84"/>
+              <ellipse cx="111" cy="98" rx="25" ry="34" fill="#d74549"/>
+              <circle cx="119" cy="55" r="18" fill="#f3d9b4"/>
+              <path d="M102 57Q104 90 132 66L137 53Z" fill="#fff3d4"/>
+              <path d="M99 48Q94 11 124 27L139 40Z" fill="#d74549"/>
+              <path d="M100 48L134 41" stroke="#fff3d4" stroke-width="9"/>
+              <circle cx="142" cy="39" r="7" fill="#fff3d4"/>
+              <path d="M126 81L153 91L170 79" fill="none" stroke="#d74549" stroke-width="12" stroke-linecap="round"/>
+              <path d="M169 79L290 67" stroke="#ffda84" stroke-width="2"/>
+              <path d="M50 90Q72 106 164 94L179 79L170 123Q110 151 52 122Z" fill="#d74549" stroke="#ffda84" stroke-width="4"/>
+              <path d="M57 131L49 146H166Q191 146 193 129 M71 127V145 M154 131V145" fill="none" stroke="#ffda84" stroke-width="5" stroke-linecap="round"/>
+              <path d="M65 90Q37 62 68 55Q94 63 84 96Z" fill="#409d78"/>
+              <path d="M62 57L79 59" stroke="#ffda84" stroke-width="5"/>
+            </symbol>
+            <symbol id="winged-present" viewBox="0 0 140 100">
+              <g class="present-wings" fill="#fff9ec" stroke="#b7d4df" stroke-width="2">
+                <path d="M47 54Q19 13 5 18Q0 29 20 46Q2 33 4 47Q10 65 44 70Z"/>
+                <path d="M93 54Q121 13 135 18Q140 29 120 46Q138 33 136 47Q130 65 96 70Z"/>
+              </g>
+              <path d="M43 40H97V91H43Z" fill="currentColor"/>
+              <path d="M38 33H102V47H38Z" fill="currentColor" stroke="#fff3d4" stroke-width="2"/>
+              <path d="M65 34H75V91H65Z M43 62H97V72H43Z" fill="#ffda84"/>
+              <path d="M70 33Q38 32 49 16Q62 5 70 33Q78 5 91 16Q102 32 70 33Z" fill="none" stroke="#ffda84" stroke-width="6"/>
+            </symbol>
+            <symbol id="party-snowman" viewBox="0 0 100 150">
+              <g class="snowman-feet" fill="#203d51">
+                <ellipse cx="34" cy="142" rx="16" ry="7"/>
+                <ellipse cx="68" cy="142" rx="16" ry="7"/>
+              </g>
+              <path d="M26 82L7 58M12 64L4 66M74 82L93 59M88 65L97 67" fill="none" stroke="#a8754d" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="50" cy="108" r="32" fill="#e4f0f3"/>
+              <circle cx="50" cy="74" r="25" fill="#fff9ec"/>
+              <circle cx="50" cy="40" r="21" fill="#fff9ec"/>
+              <path d="M25 25H75V33H25Z M34 4H66V27H34Z" fill="#203d51"/>
+              <path d="M34 19H66" stroke="#d74549" stroke-width="6"/>
+              <path d="M30 58Q50 68 70 58M60 62L69 89" fill="none" stroke="#d74549" stroke-width="9"/>
+              <g fill="#203d51"><circle cx="43" cy="38" r="2.5"/><circle cx="57" cy="38" r="2.5"/><circle cx="50" cy="82" r="3"/><circle cx="50" cy="103" r="3"/><circle cx="50" cy="120" r="3"/></g>
+              <path d="M48 43L70 48L48 49Z" fill="#eb973e"/>
+              <path d="M40 51Q48 58 57 52" fill="none" stroke="#203d51" stroke-width="2" stroke-linecap="round"/>
+            </symbol>
+          </defs>
+        </svg>
+        <div class="christmas-lights" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="sleigh-flight" aria-hidden="true"><svg viewBox="0 0 400 160"><use href="#flying-sleigh"/></svg></div>
+        <div class="flying-presents" aria-hidden="true">
+          <svg class="flying-present" viewBox="0 0 140 100"><use href="#winged-present"/></svg>
+          <svg class="flying-present" viewBox="0 0 140 100"><use href="#winged-present"/></svg>
+          <svg class="flying-present" viewBox="0 0 140 100"><use href="#winged-present"/></svg>
+          <svg class="flying-present" viewBox="0 0 140 100"><use href="#winged-present"/></svg>
+          <svg class="flying-present" viewBox="0 0 140 100"><use href="#winged-present"/></svg>
+        </div>
+        <div class="party-confetti" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="celebration-copy">
+          <p class="sparkle" aria-hidden="true">&#10022; &#10022; &#10022;</p>
+          <h1 id="congratulations-heading" tabindex="-1">Congratulations James</h1>
+          <p>You solved every puzzle! Merry Christmas!</p>
+          <button type="button" id="unlock-segment-button">Unlock password-segment</button>
+        </div>
+        <div class="snowman-parade" aria-hidden="true">
+          <svg class="party-snowman" viewBox="0 0 100 150"><use href="#party-snowman"/></svg>
+          <svg class="party-snowman" viewBox="0 0 100 150"><use href="#party-snowman"/></svg>
+          <svg class="party-snowman" viewBox="0 0 100 150"><use href="#party-snowman"/></svg>
+        </div>
+      </div>
+      <div class="welcome" id="password-segment-screen" hidden>
+        <h1 id="password-segment-heading" tabindex="-1">E A S E</h1>
+        <p class="message" id="password-segment-message">Write down or remember your password part. Refresh this page, then tap Enter the password to put both parts together and unlock your presents!</p>
+      </div>
+    </main>
+  </body>
+</html>
